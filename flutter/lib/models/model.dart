@@ -41,6 +41,7 @@ import 'package:vector_math/vector_math.dart' show Vector2;
 import '../common.dart';
 import '../utils/image.dart' as img;
 import '../common/widgets/dialog.dart';
+import 'arabic_accessibility_settings.dart';
 import 'input_model.dart';
 import 'platform_model.dart';
 import 'package:flutter_hbb/utils/scale.dart';
@@ -1106,8 +1107,8 @@ class FfiModel with ChangeNotifier {
     if (hasRetry) {
       final customAutoReconnect =
           bind.mainGetLocalOption(key: 'custom-auto-reconnect') == 'Y';
-      _timer = Timer(
-          Duration(seconds: customAutoReconnect ? 5 : _reconnects), () {
+      _timer =
+          Timer(Duration(seconds: customAutoReconnect ? 5 : _reconnects), () {
         reconnect(dialogManager, sessionId, false);
       });
       if (!customAutoReconnect) {
@@ -3406,7 +3407,9 @@ class CursorModel with ChangeNotifier {
       final maxCanvasCanMove = _displayOriginX +
           (displayRect?.width ?? 1280) -
           r.right.roundToDouble();
-      tryMoveCanvasX = _x + dx > cx && maxCanvasCanMove > 0;
+      tryMoveCanvasX = ArabicAccessibilitySettings.followCursor &&
+          _x + dx > cx &&
+          maxCanvasCanMove > 0;
       if (tryMoveCanvasX) {
         dx = min(dx, maxCanvasCanMove);
       } else {
@@ -3415,7 +3418,9 @@ class CursorModel with ChangeNotifier {
       }
     } else if (dx < 0) {
       final maxCanvasCanMove = _displayOriginX - r.left.roundToDouble();
-      tryMoveCanvasX = _x + dx < cx && maxCanvasCanMove < 0;
+      tryMoveCanvasX = ArabicAccessibilitySettings.followCursor &&
+          _x + dx < cx &&
+          maxCanvasCanMove < 0;
       if (tryMoveCanvasX) {
         dx = max(dx, maxCanvasCanMove);
       } else {
@@ -3428,7 +3433,9 @@ class CursorModel with ChangeNotifier {
       final mayCanvasCanMove = _displayOriginY +
           (displayRect?.height ?? 720) -
           r.bottom.roundToDouble();
-      tryMoveCanvasY = _y + dy > cy && mayCanvasCanMove > 0;
+      tryMoveCanvasY = ArabicAccessibilitySettings.followCursor &&
+          _y + dy > cy &&
+          mayCanvasCanMove > 0;
       if (tryMoveCanvasY) {
         dy = min(dy, mayCanvasCanMove);
       } else {
@@ -3437,7 +3444,9 @@ class CursorModel with ChangeNotifier {
       }
     } else if (dy < 0) {
       final mayCanvasCanMove = _displayOriginY - r.top.roundToDouble();
-      tryMoveCanvasY = _y + dy < cy && mayCanvasCanMove < 0;
+      tryMoveCanvasY = ArabicAccessibilitySettings.followCursor &&
+          _y + dy < cy &&
+          mayCanvasCanMove < 0;
       if (tryMoveCanvasY) {
         dy = max(dy, mayCanvasCanMove);
       } else {

@@ -10,6 +10,7 @@ import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/model.dart';
 import 'package:flutter_hbb/models/input_model.dart';
+import 'package:flutter_hbb/models/arabic_accessibility_settings.dart';
 
 import './gestures.dart';
 
@@ -343,7 +344,10 @@ class _RawTouchGestureDetectorRegionState
     }
     if (!handleTouch) {
       if (isSpecialHoldDragActive) return;
-      await ffi.cursorModel.updatePan(d.delta, d.localPosition, handleTouch);
+      await ffi.cursorModel.updatePan(
+          ArabicAccessibilitySettings.transformDelta(d.delta),
+          d.localPosition,
+          handleTouch);
     }
   }
 
@@ -417,10 +421,16 @@ class _RawTouchGestureDetectorRegionState
       return;
     }
     // In relative mouse mode, send delta directly without position tracking.
+    // Arabic accessibility: in mouse (touchpad) mode, scale the delta by the
+    // user's speed/acceleration settings. Touch mode keeps 1:1 finger
+    // tracking so the cursor stays under the finger.
+    final delta = handleTouch && !inputModel.relativeMouseMode.value
+        ? d.delta
+        : ArabicAccessibilitySettings.transformDelta(d.delta);
     if (inputModel.relativeMouseMode.value) {
-      await inputModel.sendMobileRelativeMouseMove(d.delta.dx, d.delta.dy);
+      await inputModel.sendMobileRelativeMouseMove(delta.dx, delta.dy);
     } else {
-      await ffi.cursorModel.updatePan(d.delta, d.localPosition, handleTouch);
+      await ffi.cursorModel.updatePan(delta, d.localPosition, handleTouch);
     }
   }
 
