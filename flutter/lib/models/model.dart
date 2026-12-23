@@ -121,6 +121,7 @@ class FfiModel with ChangeNotifier {
   Timer? _timer;
   Timer? _restartReconnectDelayTimer;
   var _reconnects = 1;
+  var _customAutoReconnectAttempts = 0;
   DateTime? _offlineReconnectStartTime;
   bool _androidDocumentPickerActive = false;
   bool _androidDocumentPickerInterruptedConnection = false;
@@ -974,6 +975,14 @@ class FfiModel with ChangeNotifier {
       if (!hasRetry) {
         hasRetry = shouldAutoRetryOnOffline(type, title, text);
       }
+      // Custom Arabic UI: optional auto-reconnect, up to 3 retries.
+      if (!hasRetry &&
+          bind.mainGetLocalOption(key: 'custom-auto-reconnect') == 'Y' &&
+          _customAutoReconnectAttempts < 3 &&
+          (type == 'error' || title == 'Connection Error')) {
+        hasRetry = true;
+        _customAutoReconnectAttempts += 1;
+      }
       showMsgBox(sessionId, type, title, text, link, hasRetry, dialogManager);
     }
   }
@@ -1095,10 +1104,15 @@ class FfiModel with ChangeNotifier {
     }
     _timer?.cancel();
     if (hasRetry) {
-      _timer = Timer(Duration(seconds: _reconnects), () {
+      final customAutoReconnect =
+          bind.mainGetLocalOption(key: 'custom-auto-reconnect') == 'Y';
+      _timer = Timer(
+          Duration(seconds: customAutoReconnect ? 5 : _reconnects), () {
         reconnect(dialogManager, sessionId, false);
       });
-      _reconnects *= 2;
+      if (!customAutoReconnect) {
+        _reconnects *= 2;
+      }
     } else {
       _reconnects = 1;
       _offlineReconnectStartTime = null;
@@ -1489,6 +1503,7 @@ class FfiModel with ChangeNotifier {
     }
 
     _pi.isSet.value = true;
+    _customAutoReconnectAttempts = 0;
     stateGlobal.resetLastResolutionGroupValues(peerId);
 
     if (isDesktop || isWebDesktop) {

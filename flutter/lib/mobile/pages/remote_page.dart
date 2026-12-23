@@ -24,6 +24,7 @@ import '../../models/platform_model.dart';
 import '../../models/shortcut_model.dart';
 import '../../utils/image.dart';
 import '../widgets/dialog.dart';
+import '../widgets/arabic_accessibility_toolbar.dart';
 import '../widgets/custom_scale_widget.dart';
 
 final initText = '1' * 1024;
@@ -728,6 +729,15 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
               showGestureHelp: _showGestureHelp);
         }),
         if (showCursorPaint) CursorPaint(widget.id),
+        const Positioned(
+          left: 8,
+          right: 8,
+          bottom: 8,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: ArabicAccessibilityToolbar(),
+          ),
+        ),
         if (gFFI.ffiModel.touchMode)
           FloatingMouse(
             ffi: gFFI,

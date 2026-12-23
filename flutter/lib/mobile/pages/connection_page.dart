@@ -17,6 +17,8 @@ import '../../consts.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
 import 'home_page.dart';
+import '../widgets/arabic_accessibility_toolbar.dart'
+    show kCustomAutoReconnectKey;
 
 /// Connection page for connecting to a remote peer.
 class ConnectionPage extends StatefulWidget implements PageShape {
@@ -87,6 +89,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
           if (!bind.isCustomClient() && !isIOS)
             Obx(() => _buildUpdateUI(stateGlobal.updateUrl.value)),
           _buildRemoteIDTextField(),
+          _buildArabicQuickConnect(),
         ])),
         SliverFillRemaining(
           hasScrollBody: true,
@@ -94,6 +97,49 @@ class _ConnectionPageState extends State<ConnectionPage> {
         )
       ],
     ).marginOnly(top: 2, left: 10, right: 10);
+  }
+
+  /// Arabic one-tap quick connect to the most recently used peer, plus the
+  /// optional auto-reconnect toggle (stored locally on the phone).
+  Widget _buildArabicQuickConnect() {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 56,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  textStyle: const TextStyle(
+                      fontSize: 19, fontWeight: FontWeight.bold),
+                ),
+                onPressed: () async {
+                  final lastId = await bind.mainGetLastRemoteId();
+                  if (lastId.isNotEmpty && mounted) {
+                    connect(context, lastId);
+                  }
+                },
+                child: const Text('اتصال سريع بآخر جهاز'),
+              ),
+            ),
+            SwitchListTile(
+              title: const Text('إعادة الاتصال تلقائياً',
+                  style: TextStyle(fontSize: 17)),
+              value: bind.mainGetLocalOption(key: kCustomAutoReconnectKey) ==
+                  'Y',
+              onChanged: (v) async {
+                await bind.mainSetLocalOption(
+                    key: kCustomAutoReconnectKey, value: v ? 'Y' : 'N');
+                if (mounted) setState(() {});
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Callback for the connect button.
