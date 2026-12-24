@@ -275,38 +275,42 @@ class _ArabicAccessibilityToolbarState
       return const SizedBox.shrink();
     }
 
+    // No full-screen Material here: this overlay sits above the remote
+    // canvas, and a screen-sized Material absorbs every touch, freezing
+    // mouse/touch control. Only the button/panel themselves are
+    // hit-testable; touches elsewhere fall through to the canvas.
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Material(
-        color: Colors.transparent,
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final bounds = Size(constraints.maxWidth, constraints.maxHeight);
-              if (!_expanded) {
-                return Stack(children: [_collapsedButton(bounds)]);
-              }
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final bounds = Size(constraints.maxWidth, constraints.maxHeight);
+            if (!_expanded) {
+              return Stack(children: [_collapsedButton(bounds)]);
+            }
 
-              final width = math.min(
-                  _panelMaxWidth, math.max(0.0, bounds.width - _edge * 2));
-              final buttonY =
-                  _buttonOffset?.dy ?? math.max(_edge, bounds.height * 0.62);
-              final maxTop =
-                  math.max(_edge, bounds.height - _panelHeight - _edge);
-              final top = buttonY.clamp(_edge, maxTop).toDouble();
+            final width = math.min(
+                _panelMaxWidth, math.max(0.0, bounds.width - _edge * 2));
+            final buttonY =
+                _buttonOffset?.dy ?? math.max(_edge, bounds.height * 0.62);
+            final maxTop =
+                math.max(_edge, bounds.height - _panelHeight - _edge);
+            final top = buttonY.clamp(_edge, maxTop).toDouble();
 
-              return Stack(
-                children: [
-                  Positioned(
-                    left: _onRight ? null : _edge,
-                    right: _onRight ? _edge : null,
-                    top: top,
+            return Stack(
+              children: [
+                Positioned(
+                  left: _onRight ? null : _edge,
+                  right: _onRight ? _edge : null,
+                  top: top,
+                  child: Material(
+                    color: Colors.transparent,
                     child: _panel(width),
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
